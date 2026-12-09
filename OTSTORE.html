@@ -94,7 +94,7 @@
                 </div>
             </div>
             <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
-                <img id="hero-image" class="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full bg-gray-200" src="https://picsum.photos/seed/otstore-hero/1200/800" alt="Premium lifestyle products arranged on a clean background">
+                <img id="hero-image" class="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full bg-gray-200" src="https://picsum.photos/seed/otstore-hero/1200/800" onerror="handleImgError(this, 'OT Store Essentials')" alt="Premium lifestyle products arranged on a clean background">
             </div>
         </section>
 
@@ -473,7 +473,7 @@
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="toast-banner fixed bottom-5 right-5 z-50 pointer-events-none hidden">
+    <div id="toast" class="toast-banner fixed bottom-5 left-5 z-50 pointer-events-none hidden">
         <div class="bg-gray-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center space-x-2">
             <svg class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
             <span id="toast-message"></span>
@@ -828,7 +828,7 @@
                 const isActive = activeFilter === c.name;
                 return `
                     <button type="button" data-filter-category="${c.name}" class="group relative rounded-lg overflow-hidden bg-gray-100 text-left focus:outline-none ${isActive ? 'ring-2 ring-indigo-600 ring-offset-2' : ''}">
-                        <img src="${c.image}" alt="${c.name}" onerror="handleImgError(this, '${c.name}')" class="w-full h-48 object-cover group-hover:scale-105 group-hover:opacity-90 transition duration-300" loading="lazy">
+                        <img src="${c.image}" alt="${c.name}" onerror="handleImgError(this, this.alt)" class="w-full h-48 object-cover group-hover:scale-105 group-hover:opacity-90 transition duration-300" loading="lazy">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent"></div>
                         <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
                             <h3 class="text-lg font-semibold text-white">${c.name}</h3>
@@ -909,7 +909,7 @@
                     <article class="group bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
                         <div class="relative aspect-[4/5] bg-gray-100 overflow-hidden">
                             <button type="button" data-quick-view="${p.id}" class="block w-full h-full text-left focus:outline-none" aria-label="View details for ${p.name}">
-                                <img src="${p.image}" alt="${p.name}" onerror="handleImgError(this, '${p.name}')" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-300" loading="lazy">
+                                <img src="${p.image}" alt="${p.name}" onerror="handleImgError(this, this.alt)" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-300" loading="lazy">
                             </button>
                             ${p.badge ? `<span class="absolute top-3 left-3 text-[11px] font-semibold px-2.5 py-1 rounded-full ${badgeClass}">${p.badge}</span>` : ''}
                             <button type="button" data-quick-view="${p.id}" class="hidden sm:inline-flex absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm text-gray-800 px-3 py-1.5 rounded-lg shadow text-xs font-medium opacity-0 group-hover:opacity-100 focus:opacity-100 transition hover:bg-white">
@@ -999,7 +999,7 @@
             return cart.map(item => `
                 <div class="flex items-center justify-between border-b border-gray-100 pb-4 gap-3">
                     <div class="flex items-center space-x-3 min-w-0">
-                        <img src="${item.image}" alt="${item.name}" onerror="handleImgError(this, '${item.name}')" class="w-16 h-16 rounded-lg object-cover bg-gray-100 flex-shrink-0" loading="lazy">
+                        <img src="${item.image}" alt="${item.name}" onerror="handleImgError(this, this.alt)" class="w-16 h-16 rounded-lg object-cover bg-gray-100 flex-shrink-0" loading="lazy">
                         <div class="min-w-0">
                             <h3 class="text-sm font-medium text-gray-900 truncate">${item.name}</h3>
                             <p class="text-xs text-gray-500">$${item.price.toFixed(2)} each</p>
@@ -1397,6 +1397,8 @@
         document.getElementById('signout-btn').addEventListener('click', () => {
             currentUser = null;
             storage.set('otstore_user', null);
+            document.getElementById('auth-form').reset();
+            setAuthMode('signin');
             updateAuthUI();
             loginModal.classList.add('hidden');
             showToast('Signed out');
@@ -1451,6 +1453,7 @@
 
             cart = [];
             promoApplied = false;
+            document.getElementById('checkout-form').reset();
             updateCartUI();
             updateAuthUI();
 
